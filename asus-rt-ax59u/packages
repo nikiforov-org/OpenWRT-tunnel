@@ -1,0 +1,6 @@
+# asus-rt-ax59u/packages: the packages of the release that utils/firmware.sh asus_rt-ax59u puts into the image of
+# the ASUS RT-AX59U besides luci-app-xtunnel, xtunnel-core and the packages of this directory (dist/asus-rt-ax59u/,
+# made by asus-rt-ax59u/build.sh).
+
+# a dependency of luci-app-autofines.ge (HTTP requests from ucode) that utils/firmware.sh drops elsewhere
+ucode-mod-uclient

@@ -19,6 +19,7 @@ OpenWrt 25.12 into `dist/` with the official OpenWrt SDK:
 ./utils/build.sh 25.12.6
 ./xtunnel-core/build.sh     # xtunnel-core into dist/ARCH/ (x86_64, aarch64_cortex-a53, aarch64_generic, mips_24kc)
 ./zte-mf286r/build.sh       # the ZTE MF286R's own packages into dist/zte-mf286r/ (the SDK of ath79/nand)
+./asus-rt-ax59u/build.sh    # the ASUS RT-AX59U's luci-app-autofines.ge (its own repository) into dist/asus-rt-ax59u/
 ```
 
 Every package is a directory (`luci-app-xtunnel/`, `luci-app-tunnel-<name>/`) with a `Makefile` based on `luci.mk`. The last
@@ -63,6 +64,18 @@ drivers and `sms-tool`, the file systems and tools of the drives, `ksmbd-server`
 ./zte-mf286r/build.sh
 ./xtunnel-core/build.sh mips_24kc
 ./utils/firmware.sh zte_mf286r
+```
+
+`asus-rt-ax59u/` holds the ASUS RT-AX59U's `luci-app-autofines.ge` (Services → Штрафы МВД: the fines of
+police.ge for the plates set, sent to a Telegram chat; the package is built in its own repository, `../autofines.ge`
+next to this one or `AUTOFINES=<path>`): `asus-rt-ax59u/build.sh` copies its apk into `dist/asus-rt-ax59u/` (and runs
+that repository's `build.sh` when it has none); `asus-rt-ax59u/packages` keeps `ucode-mod-uclient`, which the
+package depends on and `utils/firmware.sh` drops otherwise:
+
+```sh
+./asus-rt-ax59u/build.sh
+./xtunnel-core/build.sh aarch64_cortex-a53
+./utils/firmware.sh asus_rt-ax59u
 ```
 
 ## Installing on the router
