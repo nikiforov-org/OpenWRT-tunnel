@@ -371,12 +371,15 @@ one xray process, the same one as the server's.
   about 1 MB of kernel memory, the configuration test 0.17 s instead of 1.7 s); the domains are
   matched by xray (TLS server name, HTTP host, QUIC).
 - **DNS.** dnsmasq asks xray only. xray resolves the names that go through the tunnel at the
-  resolver set on the page (1.1.1.1 by default) through the active link, and the other names
-  at the provider's resolvers; a listed name never falls back to the provider when the tunnel
-  is down. The names of the servers themselves are always resolved at the provider. When an
-  interface of the firewall zone `wan` comes up or goes down (a second uplink such as a USB
-  modem, a cable pulled), the client applies its settings again, so the provider's resolvers
-  are always those of the uplinks that are up.
+  resolvers set on the page (1.1.1.1 by default; one or more) through the active link, and the
+  other names at the provider's resolvers (those the uplinks hand out, or the DNS servers set on
+  the WAN interface in Network → Interfaces); a listed name never falls back to the provider when
+  the tunnel is down. The resolvers of a group are asked all at once and the first answer with
+  addresses is used (xray's `enableParallelQuery`): an error of one of them (SERVFAIL, a timeout)
+  does not end the lookup while another answers. The names of the servers themselves are always
+  resolved at the provider. When an interface of the firewall zone `wan` comes up or goes down (a
+  second uplink such as a USB modem, a cable pulled), the client applies its settings again, so
+  the provider's resolvers are always those of the uplinks that are up.
 - **The active link.** *By hand*: strictly the chosen profile and transport, even when it
   fails. *Automatic* with two links or more: every N minutes (60 by default) the test payload
   (2 MB by default) is downloaded through every link of every profile, one link after the

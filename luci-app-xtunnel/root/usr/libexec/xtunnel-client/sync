@@ -175,8 +175,13 @@ function read_lines(path, into, seen, norm) {
 // "lan-listed", and are routed by it. Lists of .dat files stay in xray (ext:<file>:<tag>).
 function build(main, lan, clients, profiles, sources, resolvers) {
 	let by_list = flag(main.split, true), except = (main.split_mode == 'except');
-	let resolver = trim(main.resolver ?? '') || '1.1.1.1';
-	let isp = length(resolvers) ? resolvers : [ resolver ];
+	// the resolvers asked through the tunnel: a uci list, or one option with addresses separated by spaces
+	let tunnel_dns = [];
+	for (let v in list(main.resolver))
+		for (let a in split(trim(v), /[ ,]+/))
+			if (length(a) && index(tunnel_dns, a) < 0) push(tunnel_dns, a);
+	if (!length(tunnel_dns)) tunnel_dns = [ '1.1.1.1' ];
+	let isp = length(resolvers) ? resolvers : [ tunnel_dns[0] ];
 	let have = (length(clients) > 0);
 	// without the LAN through the client the list, its sources and the DNS of the LAN are not needed
 	if (!lan) sources = [];
@@ -273,7 +278,7 @@ function build(main, lan, clients, profiles, sources, resolvers) {
 	if (lan) {
 		push(rules,
 			{ type: 'field', inboundTag: [ 'dns-in' ], outboundTag: 'dns-out' },
-			{ type: 'field', inboundTag: [ 'dns-internal' ], ip: [ resolver ], ...to_tunnel },
+			{ type: 'field', inboundTag: [ 'dns-internal' ], ip: tunnel_dns, ...to_tunnel },
 			{ type: 'field', inboundTag: [ 'dns-internal' ], outboundTag: 'direct' },
 			{ type: 'field', inboundTag: length(listed) ? [ 'lan', 'lan-listed' ] : [ 'lan' ], ip: PRIVATE, outboundTag: 'direct' });
 		if (by_list) {
@@ -287,21 +292,22 @@ function build(main, lan, clients, profiles, sources, resolvers) {
 	}
 
 	// DNS: the names of the servers always at the provider; the listed names through the tunnel (or
-	// the unlisted ones in the "except" mode); without a client everything at the provider
+	// the unlisted ones in the "except" mode); without a client everything at the provider. One server
+	// entry per resolver: xray asks all entries of equal rules at once (enableParallelQuery) and takes the
+	// first answer with addresses
 	let servers = [], names = [];
 	for (let c in clients)
 		if (c.server_host && !match(c.server_host, /^[0-9.]+$/) && index(names, `full:${c.server_host}`) < 0) push(names, `full:${c.server_host}`);
 	if (length(names)) push(servers, { address: isp[0], domains: names, skipFallback: true });
-	let tunnel_dns = resolver;
 	if (have && by_list && !except) {
-		if (length(domains)) push(servers, { address: tunnel_dns, domains: domains, skipFallback: true });
+		if (length(domains)) for (let r in tunnel_dns) push(servers, { address: r, domains: domains, skipFallback: true });
 		for (let r in isp) push(servers, r);
 	}
 	else if (have && by_list && except) {
 		if (length(domains)) push(servers, { address: isp[0], domains: domains, skipFallback: true });
-		push(servers, tunnel_dns);
+		for (let r in tunnel_dns) push(servers, r);
 	}
-	else if (have) push(servers, tunnel_dns);
+	else if (have) for (let r in tunnel_dns) push(servers, r);
 	else for (let r in isp) push(servers, r);
 
 	let config = {
@@ -311,16 +317,19 @@ function build(main, lan, clients, profiles, sources, resolvers) {
 		routing: { domainStrategy: 'AsIs', rules: rules, balancers: have ? [ { tag: 'active', selector: [ active ] } ] : [] }
 	};
 	// disableFallbackIfMatch: a name that matched a server's list is asked only there (no leak of a
-	// listed name to the provider when the tunnel is down); the links dial their servers through the
-	// system's resolver, so without the LAN there is no DNS section
-	if (lan) config = { log: config.log, dns: { tag: 'dns-internal', queryStrategy: 'UseIPv4', disableFallbackIfMatch: true, servers: servers },
+	// listed name to the provider when the tunnel is down); enableParallelQuery: the servers of equal
+	// rules are asked at once, an error of one of them (SERVFAIL, a timeout) does not end the lookup
+	// while another answers; the links dial their servers through the system's resolver, so without
+	// the LAN there is no DNS section
+	if (lan) config = { log: config.log, dns: { tag: 'dns-internal', queryStrategy: 'UseIPv4', disableFallbackIfMatch: true,
+	                                            enableParallelQuery: true, servers: servers },
 	                   inbounds: inbounds, outbounds: outbounds, routing: config.routing };
 	if (length(bridges)) config.reverse = { bridges: bridges };
 	return {
 		config: config,
 		listed: listed,
 		state: { active: active, clients: detail, src_taps: src_taps, own: own, domains: length(domains), ips: length(ips) + length(ext_ips),
-		         resolver: resolver, isp: isp, access: access }
+		         resolver: join(' ', tunnel_dns), isp: isp, access: access }
 	};
 }
 

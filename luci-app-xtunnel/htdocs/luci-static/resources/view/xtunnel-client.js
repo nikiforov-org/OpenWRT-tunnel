@@ -475,8 +475,8 @@ return view.extend({
 		if (!o.keylist || !o.keylist.length) o.value('wan', 'wan');
 		o.display_size = 4;
 
-		o = s.taboption('dns', form.Value, 'resolver', _('DNS through the tunnel'),
-			_('The resolver asked through the active link for the names that go through the tunnel. The other names are resolved through the provider\'s resolvers as before; the names of the servers themselves always are.'));
+		o = s.taboption('dns', form.DynamicList, 'resolver', _('DNS through the tunnel'),
+			_('The resolvers asked through the active link for the names that go through the tunnel: all of them at once, the first answer with addresses is used. The other names are resolved through the provider\'s resolvers (those of the uplinks, or the DNS servers set on the WAN interface), all at once as well; the names of the servers themselves always are.'));
 		o.datatype = 'ip4addr';
 		o.placeholder = '1.1.1.1';
 		o.rmempty = false;
