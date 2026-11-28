@@ -44,6 +44,7 @@ class XTunnelService : VpnService() {
         const val APPLY = "org.nikiforov.xtunnel.APPLY"          // the settings changed
         const val MEASURE = "org.nikiforov.xtunnel.MEASURE"      // measure now
         const val LISTS = "org.nikiforov.xtunnel.LISTS"          // fetch the list now
+        const val NOTIFY = "org.nikiforov.xtunnel.NOTIFY"        // post the notification again (notifications allowed)
         private const val NOTIFICATION = 1
         private const val CHANNEL = "xtunnel"
         private const val MINUTE = 60 * 1000L
@@ -94,6 +95,7 @@ class XTunnelService : VpnService() {
             APPLY -> worker.post { apply() }
             MEASURE -> side.post { measureNow() }
             LISTS -> side.post { lists(true) }
+            NOTIFY -> worker.post { notifyState() }            // after a start in progress
             else -> connect()                        // CONNECT, the system's always-on VPN, a restart of the service
         }
         return START_STICKY
@@ -125,28 +127,30 @@ class XTunnelService : VpnService() {
             .addAction(Notification.Action.Builder(null, getString(R.string.disconnect), stop).build()).build()
     }
 
-    private fun foreground(text: String) {
+    // startForeground posts its notification through ActivityManager's queue, notify() at once: a notify() right after
+    // it can be overtaken, so a running tunnel gets one startForeground with its state
+    private fun foreground(n: Notification) {
         try {
-            if (Build.VERSION.SDK_INT >= 34) startForeground(NOTIFICATION, notification(text), ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED)
-            else startForeground(NOTIFICATION, notification(text))
+            if (Build.VERSION.SDK_INT >= 34) startForeground(NOTIFICATION, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED)
+            else startForeground(NOTIFICATION, n)
         } catch (e: Exception) {
             Store.log("no foreground notification: ${e.message}")
         }
     }
 
+    private fun state(): Notification =
+        if (XTunnel.blocked.isNotEmpty()) notification(getString(R.string.blocked), XTunnel.blocked)
+        else notification(getString(R.string.connected), XTunnel.activeText())
+
     private fun notifyState() {
         if (XTunnel.phase != XTunnel.Phase.ON) return
-        val n = if (XTunnel.blocked.isNotEmpty()) notification(getString(R.string.blocked), XTunnel.blocked)
-        else notification(getString(R.string.connected), XTunnel.activeText())
-        getSystemService(NotificationManager::class.java).notify(NOTIFICATION, n)
+        getSystemService(NotificationManager::class.java).notify(NOTIFICATION, state())
     }
 
     private fun connect() {
-        foreground(getString(R.string.connecting))
-        if (XTunnel.phase == XTunnel.Phase.ON || XTunnel.phase == XTunnel.Phase.STARTING) {
-            if (XTunnel.phase == XTunnel.Phase.ON) notifyState()
-            return
-        }
+        if (XTunnel.phase == XTunnel.Phase.ON) return foreground(state())
+        foreground(notification(getString(R.string.connecting)))
+        if (XTunnel.phase == XTunnel.Phase.STARTING) return
         XTunnel.phase = XTunnel.Phase.STARTING
         XTunnel.error = ""
         XTunnel.blocked = ""

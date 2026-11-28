@@ -488,7 +488,7 @@ class MainActivity : Activity() {
         // posted before the permission)
         if (request == 2) {
             if (results.firstOrNull() == PackageManager.PERMISSION_GRANTED &&
-                (XTunnel.phase == XTunnel.Phase.ON || XTunnel.phase == XTunnel.Phase.STARTING)) XTunnelService.send(this, XTunnelService.CONNECT)
+                (XTunnel.phase == XTunnel.Phase.ON || XTunnel.phase == XTunnel.Phase.STARTING)) XTunnelService.send(this, XTunnelService.NOTIFY)
             return
         }
         if (request != 3) return
