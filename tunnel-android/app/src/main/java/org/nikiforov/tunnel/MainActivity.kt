@@ -176,7 +176,7 @@ class MainActivity : Activity() {
             shape = GradientDrawable.OVAL
             setColor(getColor(when {
                 blocked -> R.color.bad
-                phase == Tunnel.Phase.ON -> R.color.accent
+                phase == Tunnel.Phase.ON -> R.color.good
                 phase == Tunnel.Phase.OFF -> R.color.off
                 else -> R.color.amber
             }))
