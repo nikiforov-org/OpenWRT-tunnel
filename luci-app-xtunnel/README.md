@@ -13,9 +13,7 @@ One package with three LuCI pages in the **XTunnel** section of the top menu:
   clients, the links of servers; a profile can also offer this router's ports to the server's
   router (reverse access) and lead local ports to that router through the link.
 
-The server and the client share one xray process. It replaces the packages
-`luci-app-tunnel-ddns`, `-server`, `-client` and `-tor` of this repository, which are not
-installed together with it.
+The server and the client share one xray process.
 
 Installing the package is described in the [main README](../README.md). Log in to LuCI again
 after installing; the entries appear in the **XTunnel** section.

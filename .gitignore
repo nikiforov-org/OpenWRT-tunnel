@@ -18,14 +18,10 @@ credentials.md
 
 # internal notes, not for the public repository
 CLAUDE.md
-luci-app-tunnel-ddns/REQUIREMENTS.md
+luci-app-xtunnel/REQUIREMENTS-ddns.md
 
 # the LuCI UI test harness: addresses and names of the test setup, node_modules, screenshots
 /utils/ui-test/
-
-# packages not in use for now (kept locally)
-/luci-app-tunnel-zerotier/
-/luci-app-tunnel-tailscale/
 
 # the Android app opened in an IDE (xtunnel-android/build.sh builds in its own work directory)
 /xtunnel-android/app/.gradle/
