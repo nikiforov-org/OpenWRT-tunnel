@@ -6,10 +6,12 @@
 # socket of src/xray/control.go), metrics, stats, fakeDns, observatory, burstObservatory; the YAML
 # and TOML configuration formats. The help of the command line is printed without text/template, and the
 # header templates of the http outbound are taken as plain values (text/template is linked otherwise).
-# Imports left unused are removed afterwards by build.sh (go build reports them).
+# --keep tun keeps the TUN inbound (the Android app, tunnel-android). Imports left unused are removed afterwards
+# by prepare.py (go build reports them).
 import os, re, sys
 
 SRC = sys.argv[1]
+KEEP = {a for k, a in zip(sys.argv[2:], sys.argv[3:]) if k == '--keep'}
 CONF = os.path.join(SRC, 'infra/conf')
 
 
@@ -50,13 +52,16 @@ def drop_lines(s, pattern):
 # protocols: the JSON loaders of the others
 for f in ('http.go', 'shadowsocks.go', 'vmess.go', 'trojan.go', 'wireguard.go', 'tun.go', 'loopback.go',
           'metrics.go', 'fakedns.go', 'observatory.go', 'grpc.go', 'init.go', 'api.go'):
-	os.remove(os.path.join(CONF, f))
+	if f[:-3] not in KEEP:
+		os.remove(os.path.join(CONF, f))
 for f in os.listdir(CONF):
 	if f.endswith('_test.go'):
 		os.remove(os.path.join(CONF, f))
 p = os.path.join(CONF, 'xray.go')
 s = read(p)
 for name in ('http', 'shadowsocks', 'vmess', 'trojan', 'wireguard', 'tun', 'loopback', 'mixed'):
+	if name in KEEP:
+		continue
 	s = re.sub(r'\n\t\t"%s":\s+func\(\) interface\{\} \{[^\n]*\},' % name, '', s)
 for field in ('API', 'Metrics', 'Stats', 'FakeDNS', 'Observatory', 'BurstObservatory'):
 	s = drop_lines(s, r'^\t' + field + r'\s+\*\w+Config\s+`json:')

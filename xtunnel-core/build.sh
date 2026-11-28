@@ -4,8 +4,8 @@
 # dist/ARCH/xtunnel-core-VERSION.apk (unsigned, packed with the apk of the OpenWrt SDK image as the SDK packs
 # packages). It replaces the package xray-core:
 #   /usr/bin/xray      xray from the pinned upstream source below, with the parts luci-app-xtunnel configures
-#                      (src/xray/distro.go, trim.py) and a control socket for the balancer of the client's
-#                      active link in place of the gRPC API (src/xray/control.go)
+#                      (src/xray/distro.go, trim.py; the module made by prepare.py) and a control socket for the
+#                      balancer of the client's active link in place of the gRPC API (src/xray/control.go, src/control)
 # The source and the Go module cache stay in the Docker volumes xtunnel-src and xtunnel-gocache.
 set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -26,6 +26,7 @@ docker run -d ${CPUS:+--cpus $CPUS} --name $NAME -v xtunnel-gocache:/go -v xtunn
 [ -n "${KEEP:-}" ] || trap 'docker rm -f $NAME >/dev/null 2>&1' EXIT      # KEEP=1: the build container stays
 (cd "$ROOT/xtunnel-core/src" && tar -cf - --exclude '._*' .) | docker exec -i $NAME sh -c 'rm -rf /work && mkdir -p /work/src && tar -xf - -C /work/src'
 docker exec -i $NAME sh -c 'cat > /work/trim.py' < "$ROOT/xtunnel-core/trim.py"
+docker exec -i $NAME sh -c 'cat > /work/prepare.py' < "$ROOT/xtunnel-core/prepare.py"
 
 docker exec -i -e XRAY=$XRAY -e GOARCHES="$GOARCHES" $NAME bash -s <<'EOS'
 set -euo pipefail
@@ -43,48 +44,9 @@ fetch /src/xray https://github.com/XTLS/Xray-core.git $XRAY
 W=/work
 rm -rf $W/xray-src $W/core
 git -C /src/xray archive --prefix=xray-src/ $XRAY | tar -x -C $W
-
-# xray: only the parts of the JSON configuration that the package writes (trim.py)
-python3 /work/trim.py $W/xray-src
-
-# the executable: our files and xray's main packages as packages of it
-C=$W/core
-mkdir -p $C/xray
-cp $W/src/main.go $C/
-cp $W/src/xray/distro.go $W/src/xray/control.go $C/xray/
-# run.go: the control socket once the instance runs (control.go)
-for f in main.go run.go version.go; do sed 's/^package main$/package xray/; s/^func main() {$/func Main() {/; /main\/distro\/all"$/d; s/^\tdefer server.Close()$/&\n\tlistenControl(server)/' $W/xray-src/main/$f > $C/xray/$f; done
-grep -q 'listenControl(server)' $C/xray/run.go
-for f in x25519.go curve25519.go; do sed 's/^package all$/package xray/' $W/xray-src/main/commands/all/$f > $C/xray/$f; done
-# the module path has the length of github.com/xtls/xray-core, which xray's errors cut off the name of the
-# function that made them: the errors of run.go then start with "xray:" (the package of src/xray)
-cat > $C/go.mod <<EOF
-module xtunnel.local/xtunnelcore
-
-go 1.26
-
-require github.com/xtls/xray-core v0.0.0
-
-replace github.com/xtls/xray-core => ../xray-src
-EOF
-cd $C
-go mod tidy
-# the imports trim.py left unused, as go build reports them
-for i in 1 2 3 4 5 6; do
-	go build -tags grpcnotrace ./... 2> $W/unused.log && break
-	python3 - $W/unused.log <<'EOF'
-import re, sys
-drop = {}
-for l in open(sys.argv[1]):
-	m = re.match(r'^(\S+\.go):(\d+):\d+: .* imported (as \w+ )?and not used', l)
-	if m: drop.setdefault(m.group(1), set()).add(int(m.group(2)))
-if not drop:
-	sys.stderr.write(open(sys.argv[1]).read()); sys.exit(1)
-for f, lines in drop.items():
-	src = open(f).read().split('\n')
-	open(f, 'w').write('\n'.join(l for n, l in enumerate(src, 1) if n not in lines))
-EOF
-done
+# the module: xray trimmed to the parts the package configures, our files (prepare.py)
+python3 $W/prepare.py $W/xray-src $W/src $W/core
+cd $W/core
 # GOMIPS=softfloat for mips (the 24Kc has no FPU); the other architectures ignore it
 for a in $GOARCHES; do
 	CGO_ENABLED=0 GOOS=linux GOARCH=$a GOMIPS=softfloat go build -tags grpcnotrace -trimpath -ldflags "-s -w -buildid=" -o $W/out/$a/xray .
