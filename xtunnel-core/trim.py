@@ -6,7 +6,7 @@
 # socket of src/xray/control.go), metrics, stats, fakeDns, observatory, burstObservatory; the YAML
 # and TOML configuration formats. The help of the command line is printed without text/template, and the
 # header templates of the http outbound are taken as plain values (text/template is linked otherwise).
-# --keep tun keeps the TUN inbound (the Android app, tunnel-android). Imports left unused are removed afterwards
+# --keep tun keeps the TUN inbound (the Android app, xtunnel-android). Imports left unused are removed afterwards
 # by prepare.py (go build reports them).
 import os, re, sys
 

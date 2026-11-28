@@ -2,7 +2,7 @@
 # prepare.py XRAY_SRC SRC OUT [--keep tun] [--app DIR]: the Go module of xtunnel-core in OUT, from the xray source
 # tree XRAY_SRC (trimmed in place by trim.py) and the files of SRC (xtunnel-core/src): our main package, src/xray
 # with xray's main packages as packages of it (the control socket started once the instance runs), src/control.
-# Used by build.sh (the routers' executable, in its build container) and tunnel-android/build.sh (the Android
+# Used by build.sh (the routers' executable, in its build container) and xtunnel-android/build.sh (the Android
 # library). --keep tun keeps the TUN inbound (trim.py) and gives its handler a Close (xray closes no inbound proxy
 # with the instance, and the gVisor stack would go on reading the descriptor); --app DIR adds the package main of
 # DIR as OUT/app. Then go mod tidy, and the imports trim.py left unused are removed as go build reports them.

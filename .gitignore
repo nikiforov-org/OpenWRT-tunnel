@@ -27,8 +27,8 @@ luci-app-tunnel-ddns/REQUIREMENTS.md
 /luci-app-tunnel-zerotier/
 /luci-app-tunnel-tailscale/
 
-# the Android app opened in an IDE (tunnel-android/build.sh builds in its own work directory)
-/tunnel-android/app/.gradle/
-/tunnel-android/app/build/
-/tunnel-android/app/local.properties
-/tunnel-android/app/.idea/
+# the Android app opened in an IDE (xtunnel-android/build.sh builds in its own work directory)
+/xtunnel-android/app/.gradle/
+/xtunnel-android/app/build/
+/xtunnel-android/app/local.properties
+/xtunnel-android/app/.idea/

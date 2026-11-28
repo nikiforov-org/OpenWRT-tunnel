@@ -20,7 +20,7 @@ OpenWrt 25.12 into `dist/` with the official OpenWrt SDK:
 ./xtunnel-core/build.sh     # xtunnel-core into dist/ARCH/ (x86_64, aarch64_cortex-a53, aarch64_generic, mips_24kc)
 ./zte-mf286r/build.sh       # the ZTE MF286R's own packages into dist/zte-mf286r/ (the SDK of ath79/nand)
 ./asus-rt-ax59u/build.sh    # the ASUS RT-AX59U's luci-app-autofines.ge (its own repository) into dist/asus-rt-ax59u/
-./tunnel-android/build.sh   # the Android app Tunnel into dist/tunnel-android/ (on the Mac, without Docker; see below)
+./xtunnel-android/build.sh   # the Android app XTunnel into dist/xtunnel-android/ (on the Mac, without Docker; see below)
 ```
 
 Every package is a directory (`luci-app-xtunnel/`, `luci-app-tunnel-<name>/`) with a `Makefile` based on `luci.mk`. The last
@@ -146,9 +146,9 @@ Earlier versions of the package also carried tor and the pluggable transports (l
 onion service and links through Tor; an upgrade stops that tor and removes its configuration, the keys of the
 onion service in `/etc/tor/xtunnel-tor/` stay.
 
-## Tunnel (Android)
+## XTunnel (Android)
 
-[`tunnel-android/`](tunnel-android/README.md) is an Android app (8.0 or newer) that sends the phone's traffic
+[`xtunnel-android/`](xtunnel-android/README.md) is an Android app (8.0 or newer) that sends the phone's traffic
 through the xray server of a router running `luci-app-xtunnel`, as the router's client sends its LAN: the three
 transports, the fastest link active (measured after every start, checked every minute while the screen is on), a
 split list (own entries and sources, the router client's Russian list by default), profiles added from the QR
@@ -157,4 +157,4 @@ everything except the list, the rest goes directly. A kill switch: what the prof
 it. A Wi-Fi network of the app (Wi-Fi Direct) gives other devices the same rules through its proxy. The server
 profiles of device directories of `config/` are built in at build time, so the APKs hold their keys and are not
 published.
-Building and installing: [tunnel-android/README.md](tunnel-android/README.md).
+Building and installing: [xtunnel-android/README.md](xtunnel-android/README.md).

@@ -1,6 +1,6 @@
 // Package control answers the requests of the control protocol for a running xray instance: the active link of a
 // client is the override of a balancer. luci-app-xtunnel's scripts send them to the control socket of xray run
-// (src/xray/control.go), the Android app Tunnel (tunnel-android) through its JNI calls.
+// (src/xray/control.go), the Android app XTunnel (xtunnel-android) through its JNI calls.
 //   bo BALANCER [TARGET]   the override target of the balancer (none without TARGET): "ok" or "error …"
 //   bi BALANCER            "override TARGET" (empty without one) and "select TAG" per target of its selector
 //   test FILE [ASSETDIR]   what "xray run -test" checks (the file loaded and an instance built, not started),

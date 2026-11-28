@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- X of two tubes: the one from the lower left to the upper right passes over the other -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:pathData="M13.48,18.08 L15.85,20.45 A3.25,3.25 0 0 0 20.45,15.85 L18.08,13.48 M10.52,5.92 L8.15,3.55 A3.25,3.25 0 0 0 3.55,8.15 L5.92,10.52"
+        android:strokeColor="#FFFFFF" android:strokeWidth="2.2" android:strokeLineCap="butt" android:strokeLineJoin="round" />
+    <path android:pathData="M8.15,20.45 L20.45,8.15 A3.25,3.25 0 0 0 15.85,3.55 L3.55,15.85 A3.25,3.25 0 0 0 8.15,20.45 Z"
+        android:strokeColor="#FFFFFF" android:strokeWidth="2.2" android:strokeLineJoin="round" />
+</vector>
