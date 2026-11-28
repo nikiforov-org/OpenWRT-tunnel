@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- a tunnel portal, the light at its end -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M37.5,73 L47.2,64.4 L60.8,64.4 L70.5,73 Z" android:fillColor="#FFFFFF" android:fillAlpha="0.16" />
+    <path android:pathData="M47.2,64.4 L47.2,57.3 A6.8,6.8 0 0 1 60.8,57.3 L60.8,64.4 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="54" android:centerY="61" android:gradientRadius="9">
+                <item android:offset="0" android:color="#FFFFE9A8" />
+                <item android:offset="0.6" android:color="#FFFFC24A" />
+                <item android:offset="1" android:color="#FFFF9F1C" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M42,67.8 L42,55.2 A12,12 0 0 1 66,55.2 L66,67.8" android:strokeColor="#FFFFFF" android:strokeAlpha="0.55"
+        android:strokeWidth="3" android:strokeLineCap="round" />
+    <path android:pathData="M34,73 L34,52 A20,20 0 0 1 74,52 L74,73" android:strokeColor="#FFFFFF" android:strokeWidth="6.5"
+        android:strokeLineCap="round" />
+</vector>

@@ -26,3 +26,9 @@ luci-app-tunnel-ddns/REQUIREMENTS.md
 # packages not in use for now (kept locally)
 /luci-app-tunnel-zerotier/
 /luci-app-tunnel-tailscale/
+
+# the Android app opened in an IDE (tunnel-android/build.sh builds in its own work directory)
+/tunnel-android/app/.gradle/
+/tunnel-android/app/build/
+/tunnel-android/app/local.properties
+/tunnel-android/app/.idea/

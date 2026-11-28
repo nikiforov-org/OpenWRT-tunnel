@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tunnel</string>
+    <string name="channel">Tunnel</string>
+    <string name="connect">Connect</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="connecting">Connecting…</string>
+    <string name="disconnecting">Disconnecting…</string>
+    <string name="connected">Connected</string>
+    <string name="blocked">Nothing passes</string>
+    <string name="off">Off</string>
+    <string name="tap_to_connect">Tap to connect</string>
+    <string name="no_links">no profile with a usable link is on</string>
+    <string name="not_permitted">The VPN was not permitted</string>
+    <string name="measuring">measuring the links</string>
+    <string name="updating_lists">fetching the list</string>
+
+    <string name="kill_switch">Kill switch</string>
+    <string name="kill_text">While the tunnel is on, what the profile carries never goes around it: while its links fail it is refused, and while xray does not run (no profile on, a failed start) nothing passes. Before the app runs and while it restarts only Android can block: Always-on VPN with Block connections without VPN.</string>
+    <string name="lockdown_on">Android blocks connections without the VPN: on</string>
+    <string name="lockdown_off">Android blocks connections without the VPN: off</string>
+    <string name="vpn_settings">Open the VPN settings</string>
+
+    <string name="links">Links</string>
+    <string name="auto">Choose the fastest link automatically</string>
+    <string name="measure_now">Measure now</string>
+    <string name="connect_first">Connect first</string>
+    <string name="no_profiles">No profiles: add one from the QR codes of a server page</string>
+    <string name="no_profile_on">No profile is on: turn one on below</string>
+    <string name="not_used">not used: %1$s</string>
+    <string name="active">active</string>
+    <string name="not_measured">not measured yet</string>
+    <string name="speed">%1$d KB/s · %2$d ms</string>
+    <string name="failed">failed: %1$s</string>
+    <string name="check_failed">the check of %1$s failed: %2$s</string>
+    <string name="auto_hint">The fastest link is chosen automatically: switch the automatic choice off to choose one</string>
+    <string name="not_usable">This link is not in use</string>
+
+    <string name="profiles">Profiles</string>
+    <string name="add_qr">Add from a QR code</string>
+    <string name="profile_hint">One profile works at a time, the one that is on. Tap a profile to choose what goes through it, long press to remove it</string>
+    <string name="mode_all">Everything</string>
+    <string name="mode_list">Only what is in the list</string>
+    <string name="mode_except">Everything except the list</string>
+    <string name="mode_title">Through %1$s goes</string>
+    <string name="remove_title">Remove %1$s?</string>
+    <string name="remove_text">The profile and its links are removed from the app.</string>
+    <string name="remove">Remove</string>
+
+    <string name="list">The list</string>
+    <string name="list_entries">Entries: %1$s</string>
+    <string name="list_sources">Sources: %1$s</string>
+    <string name="list_counts">%1$d subnets and %2$d domains from the sources</string>
+    <string name="list_dns">DNS through the tunnel: for the names of the list %1$s, for the other names %2$s</string>
+    <string name="list_unused">The profile that is on carries everything (or none is on): the list is not in use</string>
+    <string name="none">none</string>
+    <string name="fetched">fetched %1$s</string>
+    <string name="not_fetched">the sources are fetched once the tunnel is on</string>
+    <string name="fetch_error">%1$s: %2$s</string>
+    <string name="edit_list">Edit the list</string>
+    <string name="update_lists">Fetch the list now</string>
+    <string name="entries_label">Entries, one per line: a domain (with its subdomains; names in other alphabets in punycode, e.g. xn--p1ai for рф) or a subnet (10.1.2.0/24, an address as 10.1.2.3)</string>
+    <string name="sources_label">Sources, one URL per line: text lists fetched daily, one domain or IPv4 subnet per line (the v2fly domain-list-community format with include: is understood)</string>
+    <string name="list_dns_label">DNS through the tunnel for the names of the list, one IPv4 address per line (all asked at once): while the profile carries the list</string>
+    <string name="dns_label">DNS through the tunnel for the other names: while the profile carries them</string>
+    <string name="defaults">Defaults</string>
+    <string name="save">Save</string>
+    <string name="bad_entry">Not a domain or a subnet: %1$s</string>
+    <string name="bad_source">Not an http:// or https:// address: %1$s</string>
+    <string name="bad_address">Not an IPv4 address: %1$s</string>
+    <string name="need_dns">At least one DNS server for the other names</string>
+
+    <string name="sharing">Wi-Fi sharing</string>
+    <string name="share">Share through a Wi-Fi network of Tunnel</string>
+    <string name="share_text">Devices join this network and set its proxy in the network\'s settings (a phone: the network → Proxy → Manual; a computer: HTTP, HTTPS and SOCKS proxy). The network has no other way to the Internet: everything of its devices goes by the rules of the tunnel, the kill switch included. Devices on Android\'s own hotspot are not in the tunnel: Android sends tethered traffic past VPN apps.</string>
+    <string name="share_off">The network is up while the tunnel is on.</string>
+    <string name="share_wait">Making the Wi-Fi network…</string>
+    <string name="share_network">Network: %1$s\nPassword: %2$s</string>
+    <string name="share_proxy">Proxy (HTTP and SOCKS5): %1$s:%2$d · devices: %3$d</string>
+    <string name="share_denied">Wi-Fi Direct needs the access to nearby devices</string>
+
+    <string name="log">Log</string>
+    <string name="scan_hint">Point the camera at the QR code of a link on the router\'s Server page</string>
+    <string name="scan_next">Scan the next link of the profile, or tap Done.</string>
+    <string name="done">Done</string>
+    <string name="no_camera">The camera is not available</string>
+</resources>
